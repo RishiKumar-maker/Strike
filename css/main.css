@@ -1,0 +1,70 @@
+:root {
+  --bg: #0b0e14; --fg: #e6e9f0; --accent: #e8a020;
+  --sat: env(safe-area-inset-top, 0px);    --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; height: 100dvh; background: var(--bg); color: var(--fg);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; touch-action: none;
+}
+#game { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; display: block; }
+#boot-msg {
+  position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + var(--sat)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal));
+  text-align: center; background: rgba(11, 14, 20, .92);
+}
+#boot-msg[hidden] { display: none; }
+#boot-msg.error { color: #ff8a80; }
+#build-tag {
+  position: fixed; z-index: 5; pointer-events: none; opacity: .7;
+  left: calc(8px + var(--sal)); bottom: calc(6px + var(--sab));
+  font: 12px/1 ui-monospace, Menlo, Consolas, monospace;
+}
+
+.boot-error {
+  position: fixed; inset: 0; z-index: 11; display: flex; align-items: center; justify-content: center;
+  background: var(--bg); color: #ff8a80; text-align: center; padding: 16px;
+}
+
+/* Fullscreen button + rotate overlay (P1.2) */
+#fs-btn {
+  position: fixed; z-index: 12; width: 44px; height: 44px;
+  top: calc(8px + var(--sat)); right: calc(8px + var(--sar));
+  border: 1px solid rgba(255, 255, 255, .25); border-radius: 10px; background: rgba(11, 14, 20, .55);
+  color: var(--fg); font-size: 22px; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+#fs-btn:hover, #fs-btn:focus-visible { background: rgba(232, 160, 32, .35); outline: none; }
+#rotate-overlay {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 20px; padding: 24px; text-align: center; background: var(--bg);
+}
+#rotate-overlay[hidden] { display: none; }
+#rotate-overlay .phone {
+  width: 34px; height: 58px; border: 4px solid var(--accent); border-radius: 8px;
+  animation: rot 2.4s ease-in-out infinite;
+}
+@keyframes rot { 0%, 25% { transform: rotate(0); } 65%, 100% { transform: rotate(-90deg); } }
+
+/* Debug overlay (?debug=1) */
+#dbg, #dbg-log { font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace; background: rgba(0, 0, 0, .6); z-index: 15; position: fixed; }
+#dbg {
+  top: calc(6px + var(--sat)); left: calc(6px + var(--sal)); max-width: 60vw;
+  padding: 4px 6px; border-radius: 4px; white-space: pre; pointer-events: none;
+}
+#dbg-log {
+  right: calc(6px + var(--sar)); bottom: calc(6px + var(--sab)); width: min(46vw, 460px); max-height: 42vh;
+  display: flex; flex-direction: column; border-radius: 6px; overflow: hidden;
+}
+#dbg-log .bar { display: flex; gap: 6px; align-items: center; padding: 4px 6px; background: rgba(255, 255, 255, .08); }
+#dbg-log .bar span { flex: 1; }
+#dbg-log button {
+  min-height: 32px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px;
+  background: rgba(255, 255, 255, .1); color: inherit; font: inherit; touch-action: manipulation;
+}
+#dbg-log .lines { overflow: auto; touch-action: pan-y; padding: 4px 6px; white-space: pre-wrap; word-break: break-word; }
+#dbg-log .lines[hidden] { display: none; }
+#dbg-log .error { color: #ff8a80; }
+#dbg-log .warn { color: #ffd180; }
