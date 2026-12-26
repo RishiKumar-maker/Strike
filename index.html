@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site Strike</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0e14">
+<link rel="stylesheet" href="./css/main.css">
+<link rel="stylesheet" href="./css/menu.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js",
+  "trystero": "https://cdn.jsdelivr.net/npm/trystero@0.21.8/+esm"
+}}
+</script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" href="./icons/icon-192.png">
+<meta name="theme-color" content="#141a26">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="boot-msg">Loading…</div>
+<div id="build-tag"></div>
+<noscript><div class="boot-error">JavaScript is required to play.</div></noscript>
+<script>
+/* Classic script: still runs if the module graph fails (offline CDN, bad import path). */
+(function () {
+  var m = document.getElementById('boot-msg');
+  function show(t) { if (!m || window.__booted) return; m.hidden = false; m.className = 'error'; m.textContent = t; }
+  window.addEventListener('error', function (e) { show('Error: ' + (e.message || 'failed to load')); });
+  window.addEventListener('unhandledrejection', function (e) {
+    show('Error: ' + ((e.reason && e.reason.message) || e.reason));
+  });
+  setTimeout(function () {
+    if (!window.__booted) show('Game files did not load. Check your connection, then hard-refresh.');
+  }, 10000);
+})();
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
