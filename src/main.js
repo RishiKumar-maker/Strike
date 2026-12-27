@@ -14,6 +14,24 @@ import { getSettings, onSettings } from './core/storage.js';
 import { createInput } from './input/input.js';
 import { createKbm } from './input/kbm.js';
 import { createTouch } from './input/touch.js';
+
+/** The browser names only the screen that failed; find the file behind it that cannot be fetched. */
+async function brokenFile(url, seen = new Set()) {
+  if (seen.has(url.href)) return null;
+  seen.add(url.href);
+  let res;
+  try { res = await fetch(url, { cache: 'no-store' }); } catch { return url.href; }
+  if (!res.ok) return `${url.href} (${res.status})`;
+  if (url.origin !== location.origin) return null;
+  const map = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports;
+  for (const [, spec] of (await res.text()).matchAll(/^\s*(?:import|export)\s[^;'"]*?from\s*['"]([^'"]+)['"]/gm)) {
+    const next = spec.startsWith('.') ? new URL(spec, url) : map[spec] ? new URL(map[spec])
+      : spec.startsWith('three/addons/') ? new URL(map['three/addons/'] + spec.slice(13)) : null;
+    const bad = next && await brokenFile(next, seen);
+    if (bad) return bad;
+  }
+  return null;
+}
 import { createGamepad } from './input/gamepad.js';
 
 const canvas = document.getElementById('game');
@@ -101,7 +119,8 @@ function boot() {
       setState(STATE.PLAY);
     } catch (e) {
       console.error(e);
-      showFatal('Could not start', `The game could not load this screen (${e.message}). Check your connection and try again.`);
+      const bad = await brokenFile(new URL('./dev/mapview.js', import.meta.url)).catch(() => null);
+      showFatal('Could not start', `The game could not load this screen (${e.message}).${bad ? ` This file is missing or unreachable: ${bad}.` : ''} Check your connection and try again.`);
     }
   }
 

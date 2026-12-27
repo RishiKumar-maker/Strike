@@ -1,1 +1,1 @@
-export const BUILD = '1.0.0-rc6';
+export const BUILD = '1.0.0-rc10';
