@@ -60,6 +60,19 @@ function fitGun(g, len, ry) {
   return m;
 }
 
+/** A gun built from boxes for weapons that have no model file. dir: +1 muzzle toward +z, -1 toward -z. */
+export function boxGun(id, len, mat, dir = 1) {
+  const g = new THREE.Group(), sniper = id === 'sniper';
+  const add = (w, h, l, y, z, tilt = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, l * len), mat); m.position.set(0, y, z * len * dir); m.rotation.x = tilt * dir; g.add(m); };
+  add(0.06, 0.09, 0.45, 0, 0);                                        // receiver
+  add(0.028, 0.028, sniper ? 0.42 : 0.3, 0.015, sniper ? 0.42 : 0.36); // barrel
+  add(0.05, 0.08, 0.24, -0.015, -0.34);                                // stock
+  add(0.035, sniper ? 0.07 : 0.16, 0.1, sniper ? -0.07 : -0.11, 0.08, -0.15); // magazine
+  add(0.04, 0.1, 0.08, -0.08, -0.14, 0.35);                            // grip
+  if (sniper) { add(0.045, 0.045, 0.32, 0.09, 0); add(0.02, 0.05, 0.05, 0.055, 0); } // scope
+  return g;
+}
+
 /** A soldier with procedural animation. update(flags, dt) takes {speed, crouched, grounded, dead, reloading}. */
 export function createCharacter({ team = 't', weapon = 'rifle' } = {}) {
   const group = new THREE.Group(), body = new THREE.Group(), pivots = {};
@@ -72,8 +85,8 @@ export function createCharacter({ team = 't', weapon = 'rifle' } = {}) {
     piv.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d).translate(x, y, 0), matOf(name)));
     body.add(piv);
   }
-  const gun = new THREE.Group(), len = GUNS[weapon]?.[1] || 0.6;
-  gun.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, len), dark));
+  const gun = new THREE.Group(), len = GUNS[weapon]?.[1] || { smg: 0.55, sniper: 0.95 }[weapon] || 0.6;
+  gun.add(weapon === 'smg' || weapon === 'sniper' ? boxGun(weapon, len, dark) : new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, len), dark));
   const flash = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffd070 }));
   flash.position.z = len / 2 + 0.05; flash.visible = false;
   body.add(gun); gun.add(flash);
@@ -89,10 +102,12 @@ export function createCharacter({ team = 't', weapon = 'rifle' } = {}) {
     load(file, (g) => fitGun(g, l, ry)).then((m) => { if (!m) return; const copy = clone(m); copy.traverse((o) => { o.frustumCulled = false; }); gun.remove(gun.children[0]); gun.add(copy); });
   }
 
-  let phase = 0, dying = 0, shot = 0;
+  let phase = 0, dying = 0, shot = 0, hurt = 0, breath = Math.random() * 6;
   return {
     group, gun, state: 'idle', opacity: 1,
+    weapon,
     shoot() { shot = 0.1; },
+    hit() { hurt = 0.18; },
     setTeam(t) { tinted.color.set(teamColor(t)); },
     update(f, dt) {
       this.state = animState(f);
@@ -109,7 +124,12 @@ export function createCharacter({ team = 't', weapon = 'rifle' } = {}) {
       const crouch = this.state.startsWith('crouch'), jump = this.state === 'jump', drop = crouch ? 0.45 : 0;
       phase += (f.speed || 0) * dt * 2.4;
       const swing = Math.sin(phase) * (this.state === 'run' ? 0.8 : (f.speed || 0) > 0.2 ? 0.45 : 0);
-      for (const [name, piv] of Object.entries(pivots)) piv.position.y = PIVOT[name][1] - drop;
+      // alive: breathing and looking around when still, a jolt backwards when hit
+      const still = (f.speed || 0) < 0.2, up = still ? Math.sin((breath += dt) * 2.2) * 0.012 : 0;
+      hurt = Math.max(0, hurt - dt);
+      body.rotation.x = -(hurt / 0.18) * 0.18;
+      pivots.head.rotation.y = still ? Math.sin(breath * 0.7) * 0.3 : 0;
+      for (const [name, piv] of Object.entries(pivots)) piv.position.y = PIVOT[name][1] - drop + (name.startsWith('leg') ? 0 : up);
       for (const [name, sign, air] of [['legL', 1, -0.6], ['legR', -1, 0.3]]) { pivots[name].rotation.x = jump ? air : swing * sign; pivots[name].scale.y = crouch ? 0.5 : 1; }
       const arm = f.reloading ? -0.7 : -1.25;
       pivots.armR.rotation.set(arm, 0, 0.55); pivots.armL.rotation.set(arm, 0, -0.55);
