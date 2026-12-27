@@ -54,7 +54,9 @@ export function createUtilityUi({ scene, sim }) {
       }
       blind.style.opacity = me.dead ? 0 : Math.min(1, me.blind || 0);
       noteT -= dt; markT -= dt; note.hidden = noteT <= 0; marker.visible = markT > 0;
+      pick.dataset.sel = sel;
       pick.textContent = `${sel[0].toUpperCase()}${sel.slice(1)} ×${me.nades?.[sel] || 0}${touch ? '' : ' · G throw, 4 swap'}`;
+      pick.dataset.count = /×(\d+)/.exec(pick.textContent)?.[1] ?? '';
     },
   };
 }

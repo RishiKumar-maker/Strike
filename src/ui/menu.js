@@ -86,7 +86,7 @@ export function initMenu({ engine = '' } = {}) {
     if (it.t === 'txt') return el('p', 'txt', null, it.text);
     if (it.t === 'btn') {
       const b = el('button', 'btn' + (it.primary ? ' primary' : ''), null, it.label);
-      b.type = 'button'; b.dataset.nav = '1';
+      b.type = 'button'; b.dataset.nav = '1'; b.dataset.label = it.label;
       b.addEventListener('click', () => {
         if (it.go) go(it.go, b); else if (it.back) back(); else if (it.run) it.run(b, toast); else if (it.soon) toast(it.soon);
       });
@@ -136,7 +136,7 @@ export function initMenu({ engine = '' } = {}) {
     current = id;
     const s = SCREENS[id]();
     panel.textContent = '';
-    el('h1', null, panel, s.title);
+    el('h1', null, panel, s.title).dataset.title = s.title;
     for (const it of s.items) panel.appendChild(render(it));
     if (s.back) panel.appendChild(render(btn('Back', { back: true })));
     panel.scrollTop = 0;

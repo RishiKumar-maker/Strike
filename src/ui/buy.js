@@ -12,7 +12,7 @@ export function createDefuseUi({ scene, sim }) {
   const R = sim.rules, me = sim.me;
   const el = (tag, id, css, parent = document.body) => { const n = document.createElement(tag); n.id = id; n.style.cssText = css; parent.append(n); return n; };
   const open = el('button', 'buybtn', 'position:fixed;left:10px;top:140px;z-index:13;padding:10px 16px');
-  const panel = el('div', 'buymenu', 'position:fixed;left:10px;top:190px;bottom:10px;overflow:auto;z-index:14;display:flex;flex-direction:column;gap:6px');
+  const panel = el('div', 'buymenu', 'display:none');
   const banner = el('div', 'banner', 'position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:6;pointer-events:none;color:#fff;text-shadow:0 0 4px #000;font:20px sans-serif;white-space:nowrap');
   const bomb = new THREE.Group(), stub = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.15, 0.25), new THREE.MeshBasicMaterial({ color: 0xff3020 }));
   bomb.add(stub); scene.add(bomb);
@@ -24,13 +24,29 @@ export function createDefuseUi({ scene, sim }) {
   const guns = [], gunGeo = new THREE.BoxGeometry(0.12, 0.08, 0.7), gunMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
   let beepIn = 0;
   let shown = false;
-  open.textContent = 'BUY (B)';
-  const rows = [...ITEMS, ['quick', 'Quick buy']].map(([id, name], i) => {
-    const b = el('button', `buy_${id}`, 'padding:8px 14px;text-align:left', panel);
-    b.textContent = `${(i + 1) % 10}  ${name}${id === 'quick' ? '' : `  $${price(id)}`}`;
+  open.title = 'Buy (B)';
+  // loadout screen: icons and numbers only. Head shows cash, what is equipped, time left, close.
+  const make = (tag, parent) => parent.appendChild(document.createElement(tag));
+  const head = el('div', 'buyhead', '', panel), money = make('b', head), slots = make('span', head), clock = make('i', head), close = make('button', head);
+  close.textContent = '✕';
+  close.addEventListener('click', () => { shown = false; });
+  const GUNS = ['rifle', 'smg', 'shotgun', 'sniper'], slot = Object.fromEntries(['gun', 'armor', 'kit', 'frag', 'flash', 'smoke'].map((k) => [k, make('s', slots)]));
+  const has = (id) => !!(GUNS.includes(id) ? me.arsenal.state.owned?.has(id) : id === 'armor' ? me.armor >= 100 && me.helmet : id === 'kit' ? me.kit : me.nades?.[id]);
+  const rows = [...ITEMS, ['quick', 'Quick buy']].map(([id, name]) => {
+    const b = el('button', `buy_${id}`, '', panel);
+    b.textContent = id === 'quick' ? '' : `$${price(id)}`;
+    b.title = name; b.setAttribute('aria-label', name);
     b.addEventListener('click', () => R.buy(me, id));
     return [id, b];
   });
+  function paint() {
+    money.textContent = `$${me.money}`; clock.textContent = Math.max(0, Math.ceil(R.t));
+    for (const [id, b] of rows) if (id !== 'quick') { b.dataset.state = has(id) ? 'owned' : me.money < price(id) ? 'poor' : ''; b.hidden = id === 'kit' && me.team !== 'ct'; }
+    for (const [k, n] of Object.entries(slot)) {
+      n.dataset.item = k === 'gun' ? GUNS.find(has) || 'pistol' : k;
+      n.className = k === 'gun' || has(k) ? 'have' : ''; n.hidden = k === 'kit' && me.team !== 'ct';
+    }
+  }
   open.addEventListener('click', () => { shown = !shown; open.blur(); });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyB') shown = !shown;
@@ -48,6 +64,7 @@ export function createDefuseUi({ scene, sim }) {
       if (!R.frozen) shown = false;
       open.hidden = !R.frozen;
       panel.style.display = shown && R.frozen ? 'flex' : 'none';
+      if (shown && R.frozen) paint();
       bomb.visible = !!b.pos;
       if (b.pos) bomb.position.copy(b.pos).y += 0.08;
       const acting = b.progress > 0 ? `${b.planted ? 'Defusing' : 'Planting'} ${b.progress.toFixed(1)} s` : '';
