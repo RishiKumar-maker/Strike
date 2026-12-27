@@ -1,9 +1,9 @@
 # PROJECT_STATE
-BUILD: 1.0.0-rc6 | LAST_DONE: P15 (release candidate) | NEXT: device BUG: reports, then sign-off
+BUILD: 1.0.0-rc10 | LAST_DONE: P15 (release candidate) | NEXT: device BUG: reports, then sign-off
 **USER RULE (24 Dec 2026): finish a whole phase in one turn; don't stop at a step boundary. If a phase really can't fit, say exactly what is left. Every completed phase is delivered with a zip of the whole project.**
-READ FIRST: docs/HANDOFF_FOR_NEXT_CHAT.md. Tests: `cd tests && npm install && node run_all.mjs` (34 runs / 756 checks at 1.0.0-rc6; tests/browser_smoke.py loads real pages).
+READ FIRST: docs/HANDOFF_FOR_NEXT_CHAT.md. Tests: `cd tests && npm install && node run_all.mjs` (34 runs / 756 checks at 1.0.0-rc10; tests/browser_smoke.py loads real pages).
 ## Phase checklist   (✅ done · 🟡 in progress · ⬜ todo)
-P0–P15 ✅ built (1.0.0-rc6); none signed off on a real device. Gaps: see docs/HANDOFF_FOR_NEXT_CHAT.md.
+P0–P15 ✅ built (1.0.0-rc10); none signed off on a real device. Gaps: see docs/HANDOFF_FOR_NEXT_CHAT.md.
 P14.2 (device fixes) and the release tag wait for the user's BUG: reports and sign-off.
 ## Files   (path — purpose — exports)
 index.html — import map (three@0.170.0, three/addons/, three-mesh-bvh@0.7.8), viewport-fit=cover, boot/error inline script (blocks the screen with a message only BEFORE first frame; later errors go to console / debug overlay)

@@ -16,3 +16,12 @@ Fixed: Buy, Scores and Ping on touch/gamepad did nothing; grenade and radio butt
 
 ## 1.0.0-rc6
 - More HUD, audio, colour, joystick, sniper, gyro-flip and mouse-wheel settings.
+
+## 1.0.0-rc8
+- Gemini UI art (icons inside css/ui.css via tools/make_ui.py). Load errors now name the missing file.
+
+## 1.0.0-rc9
+- Soldiers breathe, look around and flinch; bots show the gun they bought; SMG and sniper shaped. Buy menu fits phones, pause buttons on top, Play again.
+
+## 1.0.0-rc10
+- Buy menu is an icon loadout screen (guns, gear, equipped strip, cash, time, close). Soft buttons.
