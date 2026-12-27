@@ -51,6 +51,7 @@ export async function createMapView(id, dm = null) {
   camera.rotation.y = start.yaw;
   const label = `${{ glb: 'map.glb · walk view', range: 'Range' }[data.source] || 'Blockout · walk view'}` + (data.warnings.length ? ` · ${data.warnings[0]}` : '');
   text.textContent = label;
+  if (data.source === 'range' && navigator.maxTouchPoints) text.style.display = 'none';   // pause button sits there
 
   let range = null;
   const player = createPlayer(buildCollider([...data.colliders, ...(data.blockers || [])]), data, start, (c, dt) => range?.tick(c, dt));
